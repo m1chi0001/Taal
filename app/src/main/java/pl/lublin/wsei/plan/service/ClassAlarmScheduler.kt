@@ -17,6 +17,7 @@ import kotlinx.coroutines.launch
 import pl.lublin.wsei.plan.data.local.AppPreferencesStore
 import pl.lublin.wsei.plan.domain.model.ClassEvent
 import pl.lublin.wsei.plan.domain.repository.ScheduleRepository
+import pl.lublin.wsei.plan.widget.ScheduleAppWidgetProvider
 import java.time.LocalDate
 import java.time.ZoneId
 import javax.inject.Inject
@@ -39,7 +40,12 @@ class ClassAlarmScheduler @Inject constructor(
         preferencesStore.current.isLiveNotificationEnabled &&
             NotificationManagerCompat.from(context).areNotificationsEnabled()
 
+    fun notifyWidgetsChanged() {
+        ScheduleAppWidgetProvider.requestUpdate(context)
+    }
+
     fun scheduleUpcomingClassAlarms(events: List<ClassEvent>) {
+        ScheduleAppWidgetProvider.requestUpdate(context)
         val now = System.currentTimeMillis()
 
         // If a class is already ongoing right now, start the Live Notification immediately
@@ -117,6 +123,7 @@ class ClassStartAlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
             ACTION_START_LIVE_CLASS -> {
+                ScheduleAppWidgetProvider.requestUpdate(context)
                 val eventId = intent.getStringExtra(LiveClassNotificationService.EXTRA_EVENT_ID) ?: return
                 if (!alarmScheduler.isLiveNotificationAllowed()) return
                 try {
@@ -125,7 +132,10 @@ class ClassStartAlarmReceiver : BroadcastReceiver() {
                     Log.w(TAG, "Failed to start service: ${t.message}")
                 }
             }
-            Intent.ACTION_BOOT_COMPLETED -> rescheduleAfterBoot()
+            Intent.ACTION_BOOT_COMPLETED -> {
+                ScheduleAppWidgetProvider.requestUpdate(context)
+                rescheduleAfterBoot()
+            }
         }
     }
 

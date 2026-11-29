@@ -14,13 +14,18 @@ import android.content.Intent
 import android.net.Uri
 import android.os.PersistableBundle
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -111,11 +116,13 @@ private const val EXTRA_CLIP_IS_SENSITIVE = "android.content.extra.IS_SENSITIVE"
  * On wide windows (tablet, unfolded foldable) the summary and scholarships sit in the left pane
  * and the obligations in the right one; on phones everything is a single list.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun FinancesScreen(
     uiState: ScheduleUiState,
     onInitiateOnlinePayment: (FinancialObligation, (String) -> Unit) -> Unit,
-    onRefresh: () -> Unit
+    onRefresh: () -> Unit,
+    onDismissPaymentExperimentalNotice: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val windowLayout = LocalWseiWindowLayout.current
@@ -126,6 +133,8 @@ fun FinancesScreen(
     val unpaid = remember(sorted) { sorted.filter { !it.isPaid } }
     val paid = remember(sorted) { sorted.filter { it.isPaid } }
     val unpaidSum = remember(unpaid) { unpaid.sumOf { it.outstandingAmountPln } }
+    val showExperimentalNotice = !uiState.isPaymentExperimentalNoticeDismissed &&
+        unpaid.any { it.payOnlineAvailable }
     // Only a real, individual account number from the dean's office is shown — never a guess.
     val accountNumber = remember(uiState.financials) {
         uiState.financials
@@ -142,6 +151,14 @@ fun FinancesScreen(
                     Intent(Intent.ACTION_VIEW, Uri.parse(paymentUrl)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 )
             }
+        }
+    }
+    val openDeanWebsite: () -> Unit = {
+        runCatching {
+            context.startActivity(
+                Intent(Intent.ACTION_VIEW, Uri.parse("https://dziekanat.wsei.lublin.pl/"))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
         }
     }
     val openHistory = { showScholarshipHistory = true }
@@ -186,7 +203,16 @@ fun FinancesScreen(
                         contentPadding = paneListPadding,
                         verticalArrangement = Arrangement.spacedBy(WseiSpacing.betweenCards)
                     ) {
-                        obligationItems(unpaid, paid, hidden, Modifier, payOnline)
+                        obligationItems(
+                            unpaid = unpaid,
+                            paid = paid,
+                            hidden = hidden,
+                            showExperimentalNotice = showExperimentalNotice,
+                            itemModifier = Modifier,
+                            onPayOnline = payOnline,
+                            onOpenDeanWebsite = openDeanWebsite,
+                            onDismissExperimentalNotice = onDismissPaymentExperimentalNotice
+                        )
                     }
                 }
             )
@@ -201,7 +227,16 @@ fun FinancesScreen(
             // On medium windows the cards are capped to a readable width instead of stretching.
             val itemModifier = Modifier.wseiReadableWidth()
             summaryItems(unpaidSum, unpaid.size, accountNumber, hidden, itemModifier)
-            obligationItems(unpaid, paid, hidden, itemModifier, payOnline)
+            obligationItems(
+                unpaid = unpaid,
+                paid = paid,
+                hidden = hidden,
+                showExperimentalNotice = showExperimentalNotice,
+                itemModifier = itemModifier,
+                onPayOnline = payOnline,
+                onOpenDeanWebsite = openDeanWebsite,
+                onDismissExperimentalNotice = onDismissPaymentExperimentalNotice
+            )
             scholarshipItems(scholarships, hidden, itemModifier, openHistory)
         }
     }
@@ -266,8 +301,11 @@ private fun LazyListScope.obligationItems(
     unpaid: List<FinancialObligation>,
     paid: List<FinancialObligation>,
     hidden: Boolean,
+    showExperimentalNotice: Boolean,
     itemModifier: Modifier,
-    onPayOnline: (FinancialObligation) -> Unit
+    onPayOnline: (FinancialObligation) -> Unit,
+    onOpenDeanWebsite: () -> Unit,
+    onDismissExperimentalNotice: () -> Unit
 ) {
     if (unpaid.isEmpty() && paid.isEmpty()) {
         item(key = "finance_empty", contentType = "empty") {
@@ -283,6 +321,19 @@ private fun LazyListScope.obligationItems(
     if (unpaid.isNotEmpty()) {
         item(key = "section_unpaid", contentType = "section") {
             WseiSectionTitle(text = stringResource(R.string.finances_section_unpaid), trailing = "${unpaid.size}", modifier = itemModifier)
+        }
+        item(key = "experimental_payment_notice", contentType = "notice") {
+            AnimatedVisibility(
+                visible = showExperimentalNotice,
+                enter = expandVertically(WseiMotion.size()) + fadeIn(WseiMotion.effects()),
+                exit = shrinkVertically(WseiMotion.size()) + fadeOut(WseiMotion.fastEffects()),
+                modifier = itemModifier
+            ) {
+                ExperimentalPaymentNoticeCard(
+                    onOpenDeanWebsite = onOpenDeanWebsite,
+                    onDismiss = onDismissExperimentalNotice
+                )
+            }
         }
         // Only the nearest due obligation carries the prominent payment button; the others get
         // a compact one until they are expanded.
@@ -354,6 +405,69 @@ private fun copySensitiveText(context: Context, label: String, text: String): Bo
         description.extras = PersistableBundle().apply { putBoolean(EXTRA_CLIP_IS_SENSITIVE, true) }
     }
     return runCatching { clipboard.setPrimaryClip(clip) }.isSuccess
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ExperimentalPaymentNoticeCard(
+    onOpenDeanWebsite: () -> Unit,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val colors = MaterialTheme.colorScheme
+    WseiCard(
+        modifier = modifier.fillMaxWidth(),
+        containerColor = colors.secondaryContainer,
+        contentColor = colors.onSecondaryContainer,
+        contentPadding = PaddingValues(WseiSpacing.l)
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(WseiSpacing.m)
+        ) {
+            WseiIconBadge(
+                icon = WseiIcons.Info,
+                containerColor = colors.tertiaryContainer,
+                contentColor = colors.onTertiaryContainer,
+                size = 40.dp,
+                iconSize = 20.dp
+            )
+            WseiPill(
+                text = stringResource(R.string.finances_payment_experimental_badge),
+                containerColor = colors.tertiaryContainer,
+                contentColor = colors.onTertiaryContainer,
+                emphasized = true
+            )
+        }
+        Text(
+            text = stringResource(R.string.finances_payment_experimental_message),
+            style = MaterialTheme.typography.bodyMedium,
+            color = colors.onSecondaryContainer
+        )
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(WseiSpacing.s, Alignment.End),
+            verticalArrangement = Arrangement.spacedBy(WseiSpacing.xs)
+        ) {
+            TextButton(
+                onClick = onDismiss,
+                shapes = ButtonDefaults.shapes(),
+                colors = ButtonDefaults.textButtonColors(contentColor = colors.onSecondaryContainer)
+            ) {
+                Text(text = stringResource(R.string.finances_payment_experimental_dismiss))
+            }
+            FilledTonalButton(
+                onClick = onOpenDeanWebsite,
+                shapes = ButtonDefaults.shapes(),
+                colors = ButtonDefaults.filledTonalButtonColors(
+                    containerColor = colors.tertiaryContainer,
+                    contentColor = colors.onTertiaryContainer
+                )
+            ) {
+                Text(text = stringResource(R.string.finances_payment_experimental_open_wd))
+            }
+        }
+    }
 }
 
 @Composable

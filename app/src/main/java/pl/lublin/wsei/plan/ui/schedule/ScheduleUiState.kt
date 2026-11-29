@@ -32,12 +32,14 @@ import java.time.Instant
 /** Kept for source compatibility — the enum lives in the domain layer. */
 typealias AppThemeMode = pl.lublin.wsei.plan.domain.model.AppThemeMode
 
-/** Progress of the schedule → device calendar export. */
+/** Progress of the schedule → device calendar export or cleanup. */
 sealed interface CalendarSyncStatus {
     data object Idle : CalendarSyncStatus
     data object LoadingCalendars : CalendarSyncStatus
     data object Syncing : CalendarSyncStatus
     data class Done(val result: CalendarSyncResult) : CalendarSyncStatus
+    data class Removed(val count: Int) : CalendarSyncStatus
+    data object EmptySchedule : CalendarSyncStatus
     data class Failed(val message: String?) : CalendarSyncStatus
 }
 
@@ -71,6 +73,7 @@ data class ScheduleUiState(
     val colorPalette: AppColorPalette = AppColorPalette.TAAL,
     val isLiveNotificationEnabled: Boolean = true,
     val isHideSensitiveData: Boolean = false,
+    val isPaymentExperimentalNoticeDismissed: Boolean = false,
     /** Writable device calendars, loaded on demand for the sync picker. */
     val deviceCalendars: List<DeviceCalendar> = emptyList(),
     /** Calendar last used for sync (persisted), preselected in the picker. */

@@ -112,4 +112,21 @@
     <string name="home_focus_last_today">To ostatnie zajęcia na dziś</string>
     <string name="announcements_attachment_unnamed">Załącznik do ogłoszenia</string>
     <string name="schedule_day_off_subtitle">Na wybrany dzień nie zaplanowano zajęć</string>
+    <string name="calendar_sync_remove_action">Usuń wyeksportowane</string>
+    <string name="calendar_sync_removed_title">Wyczyszczono kalendarz</string>
+    <string name="calendar_sync_removed_message">Usunięto z wybranego kalendarza wyeksportowane zajęcia: %1$d.</string>
+    <string name="calendar_sync_no_events_to_sync">Brak zaplanowanych zajęć do wyeksportowania w bieżącym okresie.</string>
+    <string name="calendar_event_passing_form">Zaliczenie: %1$s</string>
+
+    <!-- Widżet planu zajęć -->
+    <string name="widget_schedule_name">Plan zajęć</string>
+    <string name="widget_schedule_description">Podgląd dzisiejszych zajęć lub najbliższego zjazdu na ekranie głównym.</string>
+    <string name="widget_schedule_today">Dzisiaj • %1$s</string>
+    <string name="widget_schedule_tomorrow">Jutro • %1$s</string>
+    <string name="widget_schedule_next_session">Najbliższe zajęcia • %1$s</string>
+    <string name="widget_schedule_live_badge">TRWA</string>
+    <string name="widget_schedule_more_count">+%1$d więcej tego dnia</string>
+    <string name="widget_schedule_login_required">Zaloguj się w aplikacji Taal, aby wyświetlić swój plan zajęć.</string>
+    <string name="widget_schedule_empty">Brak nadchodzących zajęć w zapisanym planie.</string>
+    <string name="widget_schedule_refresh_cd">Odśwież plan zajęć</string>
 </resources>

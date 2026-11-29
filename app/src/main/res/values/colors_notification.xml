@@ -15,4 +15,12 @@
     <color name="notif_segment_break">#FF8F9A95</color>
     <!-- Ring around the progress tracker thumb, separates it from the bar. -->
     <color name="notif_tracker_ring">#FFFFFFFF</color>
+
+    <!-- Schedule home-screen widget fallback palette (light) -->
+    <color name="widget_surface">#FFF5FBF7</color>
+    <color name="widget_row_surface">#FFE3EAE5</color>
+    <color name="widget_primary_container">#FF7BF8D8</color>
+    <color name="widget_on_primary_container">#FF002019</color>
+    <color name="widget_on_surface">#FF171D1B</color>
+    <color name="widget_on_surface_variant">#FF3F4945</color>
 </resources>

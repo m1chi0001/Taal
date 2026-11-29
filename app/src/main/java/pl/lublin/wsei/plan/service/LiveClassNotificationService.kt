@@ -26,6 +26,7 @@ import pl.lublin.wsei.plan.data.local.AppPreferencesStore
 import pl.lublin.wsei.plan.domain.model.ClassEvent
 import pl.lublin.wsei.plan.domain.model.NextClassPreview
 import pl.lublin.wsei.plan.domain.repository.ScheduleRepository
+import pl.lublin.wsei.plan.widget.ScheduleAppWidgetProvider
 import javax.inject.Inject
 
 /**
@@ -191,15 +192,21 @@ class LiveClassNotificationService : Service() {
         return NextClassPreview(nextEvent = next, breakDurationMinutes = breakMinutes)
     }
 
-    /** Until the next full minute, or the next class start/end if that comes sooner. */
+    /**
+     * Until the next progress tick or the next class start/end boundary if that comes sooner.
+     * On API 36+ (Android 16/17 + Wear OS 7 Bridged Live Updates), the live countdown is rendered
+     * by SystemUI's Chronometer (`when`), so updating progress every 2 minutes instead of every
+     * minute preserves watch battery and prevents Wear OS 7 bridge throttling.
+     */
     private fun delayUntilNextChange(now: Long, dayEvents: List<ClassEvent>): Long {
-        val nextMinute = 60_000L - now % 60_000L
+        val tickInterval = if (Build.VERSION.SDK_INT >= 36) 120_000L else 60_000L
+        val nextTick = tickInterval - (now % tickInterval)
         val nextBoundary = dayEvents
             .flatMap { listOf(it.timeSlot.startEpochMillis, it.timeSlot.endEpochMillis) }
             .filter { it > now }
             .minOfOrNull { it - now }
-            ?: nextMinute
-        return minOf(nextMinute, nextBoundary).coerceAtLeast(1_000L)
+            ?: nextTick
+        return minOf(nextTick, nextBoundary).coerceAtLeast(1_000L)
     }
 
     private fun stopTrackingAndSelf() {
@@ -208,6 +215,7 @@ class LiveClassNotificationService : Service() {
         trackedEventId = null
         lastNotification = null
         notificationHelper.cancelLiveClassNotification()
+        ScheduleAppWidgetProvider.requestUpdate(this)
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
         stopSelf()
     }

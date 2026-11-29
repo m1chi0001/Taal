@@ -242,6 +242,7 @@ class ScheduleRepositoryImpl @Inject constructor(
         scheduleDao.clearAllEvents()
         snapshotStore.clearAll()
         _currentSession.value = null
+        alarmScheduler.notifyWidgetsChanged()
     }
 
     override suspend fun refreshStudentProfile(): Result<StudentSession> {

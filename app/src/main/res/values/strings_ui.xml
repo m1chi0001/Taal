@@ -208,6 +208,10 @@
     <string name="finances_account_copied_cd">Skopiowano numer konta</string>
     <string name="finances_pay_online">Zapłać online • %1$s</string>
     <string name="finances_pay_online_short">Zapłać online</string>
+    <string name="finances_payment_experimental_badge">Funkcja eksperymentalna</string>
+    <string name="finances_payment_experimental_message">Opcja „Zapłać online” działa eksperymentalnie. Aby mieć pełną pewność poprawnego zaksięgowania wpłaty, zalecamy opłacanie należności bezpośrednio na stronie Wirtualnego Dziekanatu.</string>
+    <string name="finances_payment_experimental_open_wd">Otwórz dziekanat</string>
+    <string name="finances_payment_experimental_dismiss">Ukryj</string>
     <string name="finances_due_this_month">Termin w tym miesiącu • %1$s</string>
     <string name="finances_paid_on">Zapłacone • %1$s</string>
     <string name="finances_due_on">Termin %1$s</string>

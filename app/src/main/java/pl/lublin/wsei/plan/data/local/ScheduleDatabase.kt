@@ -176,6 +176,15 @@ interface ScheduleDao {
     @Query(
         """
         SELECT * FROM schedule_events
+        WHERE dateIso >= :fromDateIso
+        ORDER BY startEpochMillis ASC
+        """
+    )
+    suspend fun getEventsFromDate(fromDateIso: String): List<ClassEventEntity>
+
+    @Query(
+        """
+        SELECT * FROM schedule_events
         WHERE dateIso = :dateIso AND startEpochMillis >= :afterEpochMillis AND id != :excludeId
         ORDER BY startEpochMillis ASC
         LIMIT 1

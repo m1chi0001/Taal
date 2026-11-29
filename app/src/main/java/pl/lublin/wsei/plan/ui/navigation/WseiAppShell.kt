@@ -142,6 +142,7 @@ fun WseiAppShell(
     onToggleHeroExpanded: () -> Unit,
     onRefreshSchedule: () -> Unit,
     onInitiateOnlinePayment: (FinancialObligation, (String) -> Unit) -> Unit,
+    onDismissPaymentExperimentalNotice: () -> Unit = {},
     onMarkAnnouncementRead: (DeanAnnouncement) -> Unit,
     onDownloadAttachment: (AnnouncementAttachment) -> Unit,
     onDismissStatusBanner: () -> Unit,
@@ -149,9 +150,11 @@ fun WseiAppShell(
     onSelectColorPalette: (AppColorPalette) -> Unit,
     onLoadDeviceCalendars: () -> Unit,
     onSyncToCalendar: (Long) -> Unit,
+    onRemoveSyncedFromCalendar: (Long) -> Unit = {},
     onDismissCalendarSyncStatus: () -> Unit,
     onToggleLiveNotification: (Boolean) -> Unit,
     onToggleHideSensitiveData: (Boolean) -> Unit,
+    openScheduleSignal: Int = 0,
     modifier: Modifier = Modifier
 ) {
     var showChangelog by rememberSaveable { mutableStateOf(false) }
@@ -232,6 +235,7 @@ fun WseiAppShell(
                         onToggleHeroExpanded = onToggleHeroExpanded,
                         onRefreshSchedule = onRefreshSchedule,
                         onInitiateOnlinePayment = onInitiateOnlinePayment,
+                        onDismissPaymentExperimentalNotice = onDismissPaymentExperimentalNotice,
                         onMarkAnnouncementRead = onMarkAnnouncementRead,
                         onDownloadAttachment = onDownloadAttachment,
                         onDismissStatusBanner = onDismissStatusBanner,
@@ -239,9 +243,11 @@ fun WseiAppShell(
                         onSelectColorPalette = onSelectColorPalette,
                         onLoadDeviceCalendars = onLoadDeviceCalendars,
                         onSyncToCalendar = onSyncToCalendar,
+                        onRemoveSyncedFromCalendar = onRemoveSyncedFromCalendar,
                         onDismissCalendarSyncStatus = onDismissCalendarSyncStatus,
                         onToggleLiveNotification = onToggleLiveNotification,
-                        onToggleHideSensitiveData = onToggleHideSensitiveData
+                        onToggleHideSensitiveData = onToggleHideSensitiveData,
+                        openScheduleSignal = openScheduleSignal
                     )
                 }
             }
@@ -290,6 +296,7 @@ private fun WseiAuthenticatedAppContent(
     onToggleHeroExpanded: () -> Unit,
     onRefreshSchedule: () -> Unit,
     onInitiateOnlinePayment: (FinancialObligation, (String) -> Unit) -> Unit,
+    onDismissPaymentExperimentalNotice: () -> Unit,
     onMarkAnnouncementRead: (DeanAnnouncement) -> Unit,
     onDownloadAttachment: (AnnouncementAttachment) -> Unit,
     onDismissStatusBanner: () -> Unit,
@@ -297,9 +304,11 @@ private fun WseiAuthenticatedAppContent(
     onSelectColorPalette: (AppColorPalette) -> Unit,
     onLoadDeviceCalendars: () -> Unit,
     onSyncToCalendar: (Long) -> Unit,
+    onRemoveSyncedFromCalendar: (Long) -> Unit,
     onDismissCalendarSyncStatus: () -> Unit,
     onToggleLiveNotification: (Boolean) -> Unit,
-    onToggleHideSensitiveData: (Boolean) -> Unit
+    onToggleHideSensitiveData: (Boolean) -> Unit,
+    openScheduleSignal: Int
 ) {
     val windowLayout = LocalWseiWindowLayout.current
     val currentSupportsTwoPane by rememberUpdatedState(windowLayout.supportsTwoPane)
@@ -313,6 +322,17 @@ private fun WseiAuthenticatedAppContent(
 
     // Selected right-hand detail pane when MoreScreen runs in two-pane mode (tablets / foldables).
     var moreTwoPaneSubView by rememberSaveable { mutableStateOf(MoreSubView.HUB) }
+
+    // Navigate to Plan zajęć when launched or resumed from the home-screen widget or Live Notification.
+    var handledOpenScheduleSignal by rememberSaveable { androidx.compose.runtime.mutableIntStateOf(0) }
+    LaunchedEffect(openScheduleSignal, activeBackStackEntry != null) {
+        if (openScheduleSignal > handledOpenScheduleSignal &&
+            runCatching { navController.graph }.isSuccess
+        ) {
+            handledOpenScheduleSignal = openScheduleSignal
+            navController.navigateToTopLevelTab(WseiDestination.SCHEDULE)
+        }
+    }
 
     // Keep single-pane sub-routes and two-pane detail selection synchronised across fold/unfold.
     LaunchedEffect(windowLayout.supportsTwoPane, currentRoute) {
@@ -514,6 +534,7 @@ private fun WseiAuthenticatedAppContent(
                                 onRefreshSchedule = onRefreshSchedule,
                                 onLoadDeviceCalendars = onLoadDeviceCalendars,
                                 onSyncToCalendar = onSyncToCalendar,
+                                onRemoveSyncedFromCalendar = onRemoveSyncedFromCalendar,
                                 onDismissCalendarSyncStatus = onDismissCalendarSyncStatus
                             )
                         }
@@ -531,7 +552,8 @@ private fun WseiAuthenticatedAppContent(
                             FinancesScreen(
                                 uiState = scheduleUiState,
                                 onInitiateOnlinePayment = onInitiateOnlinePayment,
-                                onRefresh = onRefreshSchedule
+                                onRefresh = onRefreshSchedule,
+                                onDismissPaymentExperimentalNotice = onDismissPaymentExperimentalNotice
                             )
                         }
                     }

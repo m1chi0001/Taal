@@ -1,6 +1,7 @@
 package pl.lublin.wsei.plan
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -12,6 +13,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -20,6 +22,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.datetime.LocalDate
 import pl.lublin.wsei.plan.service.LiveClassNotificationService
 import pl.lublin.wsei.plan.ui.navigation.WseiAppShell
 import pl.lublin.wsei.plan.ui.schedule.ScheduleViewModel
@@ -29,12 +32,14 @@ import pl.lublin.wsei.plan.ui.theme.WseiExpressiveTheme
 class MainActivity : AppCompatActivity() {
 
     private val scheduleViewModel: ScheduleViewModel by viewModels()
+    private var openScheduleSignal by mutableIntStateOf(0)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // Rysowanie pod paskami systemowymi i wycięciem aparatu od pierwszej klatki; style pasków
         // dopasowuje potem motyw aplikacji (WseiExpressiveTheme).
         enableEdgeToEdge()
+        consumeNavigationIntent(intent)
 
         setContent {
             val uiState by scheduleViewModel.uiState.collectAsStateWithLifecycle()
@@ -97,6 +102,7 @@ class MainActivity : AppCompatActivity() {
                     onToggleHeroExpanded = scheduleViewModel::toggleHeroExpanded,
                     onRefreshSchedule = scheduleViewModel::refreshSchedule,
                     onInitiateOnlinePayment = scheduleViewModel::initiateOnlinePayment,
+                    onDismissPaymentExperimentalNotice = scheduleViewModel::dismissPaymentExperimentalNotice,
                     onMarkAnnouncementRead = scheduleViewModel::markAnnouncementRead,
                     onDownloadAttachment = scheduleViewModel::openAttachment,
                     onDismissStatusBanner = scheduleViewModel::dismissStatusBanner,
@@ -104,11 +110,37 @@ class MainActivity : AppCompatActivity() {
                     onSelectColorPalette = scheduleViewModel::selectColorPalette,
                     onLoadDeviceCalendars = scheduleViewModel::loadDeviceCalendars,
                     onSyncToCalendar = scheduleViewModel::syncScheduleToCalendar,
+                    onRemoveSyncedFromCalendar = scheduleViewModel::removeSyncedScheduleFromCalendar,
                     onDismissCalendarSyncStatus = scheduleViewModel::dismissCalendarSyncStatus,
                     onToggleLiveNotification = scheduleViewModel::setLiveNotificationEnabled,
-                    onToggleHideSensitiveData = scheduleViewModel::setHideSensitiveData
+                    onToggleHideSensitiveData = scheduleViewModel::setHideSensitiveData,
+                    openScheduleSignal = openScheduleSignal
                 )
             }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        consumeNavigationIntent(intent)
+    }
+
+    private fun consumeNavigationIntent(incoming: Intent?) {
+        if (incoming == null) return
+        val openTab = incoming.getStringExtra("open_tab")
+        val openDateIso = incoming.getStringExtra("open_date_iso")
+        incoming.removeExtra("open_tab")
+        incoming.removeExtra("open_date_iso")
+        incoming.removeExtra("focused_event_id")
+
+        if (!openDateIso.isNullOrBlank()) {
+            runCatching { LocalDate.parse(openDateIso) }
+                .getOrNull()
+                ?.let(scheduleViewModel::openExternalScheduleDate)
+        }
+        if (openTab == "schedule") {
+            openScheduleSignal += 1
         }
     }
 

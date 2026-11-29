@@ -1,6 +1,6 @@
 # Taal — Wirtualny Dziekanat WSEI
 
-[![Version](https://img.shields.io/badge/Release-v1.0.0-brightgreen)](https://github.com/m1chi0001/Taal/releases/latest)
+[![Version](https://img.shields.io/badge/Release-v1.1.0-brightgreen)](https://github.com/m1chi0001/Taal/releases/latest)
 [![Android](https://img.shields.io/badge/Android-8.0%2B%20(API%2026%2B)-3DDC84?logo=android&logoColor=white)](https://developer.android.com)
 [![Compile SDK](https://img.shields.io/badge/Compile%20SDK-37%20%7C%20Target%20SDK%2035-3DDC84?logo=android&logoColor=white)](https://developer.android.com)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.2.21-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org)
@@ -14,30 +14,32 @@
 
 ## Pobieranie i instalacja
 
-1. Przejdź do zakładki [**Releases (Najnowsze wydanie v1.0.0)**](https://github.com/m1chi0001/Taal/releases/latest).
-2. Pobierz podpisany plik instalacyjny **`Taal-v1.0.0.apk`** i otwórz go na telefonie lub tablecie z Androidem 8.0+.
+1. Przejdź do zakładki [**Releases (Najnowsze wydanie v1.1.0)**](https://github.com/m1chi0001/Taal/releases/latest).
+2. Pobierz podpisany plik instalacyjny **`Taal-v1.1.0.apk`** i otwórz go na telefonie lub tablecie z Androidem 8.0+.
 3. Zaloguj się swoimi danymi do Wirtualnego Dziekanatu WSEI.
 4. Kolejne aktualizacje aplikacja wykryje automatycznie i pozwoli pobrać oraz zainstalować jednym dotknięciem bezpośrednio w aplikacji.
 
-> **Wskazówka dla użytkowników wersji starszych niż `v0.7.0`:** wersje `v0.1`–`v0.6.1` były podpisywane starszym kluczem testowym. Przed instalacją `v1.0.0` odinstaluj najpierw wersję `0.6.x` lub starszą. Aktualizacja z wersji `v0.7.0+` instaluje się bezpośrednio bez utraty danych.
+> **Wskazówka dla użytkowników wersji starszych niż `v0.7.0`:** wersje `v0.1`–`v0.6.1` były podpisywane starszym kluczem testowym. Przed instalacją `v1.1.0` odinstaluj najpierw wersję `0.6.x` lub starszą. Aktualizacja z wersji `v0.7.0+` instaluje się bezpośrednio bez utraty danych.
 
 ---
 
 ## Najważniejsze funkcje
 
-### Ekran Start i Plan zajęć
+### Ekran Start, Plan zajęć i Widżet ekranu głównego
 - **Inteligentny pulpit Start:** dynamiczna karta bieżących zajęć z odliczaniem czasu, informacją o przerwie i kolejnych zajęciach, a po zakończeniu dnia lub w dni wolne — czytelna karta najbliższego dnia zajęć lub zjazdu z odliczaniem i przejściem jednym przyciskiem.
+- **Widżet planu zajęć na ekran główny:** skalowalny widżet w stylistyce Material 3 Expressive wyświetlający dzisiejsze trwające i nadchodzące zajęcia lub najbliższy zjazd, dopasowujący się automatycznie do wybranej palety barw, motywu jasnego/ciemnego, języka aplikacji oraz trybu prywatności **Ukryj dane**.
 - **Kalendarz tygodnia i miesiąca:** szybkie przełączanie między paskiem tygodnia (Pon–Ndz) a pełną siatką miesiąca z oznaczonymi dniami zjazdów i zajęć oraz filtrem **Mój plan / Plan grupy**.
-- **Synchronizacja z kalendarzem urządzenia:** idempotentny eksport planu zajęć do wybranego kalendarza (np. Kalendarz Google) bez tworzenia duplikatów przy kolejnych synchronizacjach.
+- **Synchronizacja z kalendarzem urządzenia:** idempotentny eksport planu zajęć do wybranego kalendarza (np. Kalendarz Google, w tym kalendarze dodatkowe) bez tworzenia duplikatów przy kolejnych synchronizacjach oraz z opcją wyczyszczenia wyeksportowanych zajęć jednym dotknięciem.
 
-### Powiadomienia na żywo (Live Notifications)
-- **Śledzenie trwających zajęć i przerw:** trwałe powiadomienie z paskiem postępu (obsługujące `ProgressStyle` na Androidzie 16, ekran blokady oraz Always-On Display) pokazuje aktualny przedmiot, salę, prowadzącego i pozostały czas, a w trakcie przerwy — odliczanie do kolejnego bloku zajęć.
+### Powiadomienia na żywo (Live Notifications) i Wear OS 7
+- **Śledzenie trwających zajęć i przerw:** trwałe powiadomienie z paskiem postępu (`ProgressStyle` na Androidzie 16+, ekran blokady, pasek stanu oraz Always-On Display) wyróżniające aktualnie trwający blok zajęć lub przerwę na pełnej szerokości paska oraz pokazujące salę, prowadzącego i pozostały czas.
+- **Bridged Live Updates dla Wear OS 7:** automatyczne przekazywanie powiadomień na żywo na sparowane zegarki z systemem **Wear OS 7** wraz z natywnym odliczaniem na tarczy zegarka (Status Chips) i energooszczędną synchronizacją Bluetooth.
 
 ### Przedmioty, Oceny i ECTS
 - **Podział na semestry:** przejrzyste zestawienie przedmiotów, ocen końcowych i cząstkowych, form zaliczenia, prowadzących oraz zdobytych punktów ECTS osobno dla każdego semestru.
 
 ### Finanse i Stypendia
-- **Płatności i czesne:** czytelne uporządkowanie rat (bieżące, przyszłe, opłacone), szybkie przejście do płatności online oraz kopiowanie indywidualnego numeru subkonta bankowego (oznaczanego w schowku systemowym jako dane poufne).
+- **Płatności i czesne:** czytelne uporządkowanie rat (bieżące, przyszłe, opłacone), szybkie przejście do eksperymentalnej płatności online lub bezpośrednio do strony Wirtualnego Dziekanatu oraz kopiowanie indywidualnego numeru subkonta bankowego (oznaczanego w schowku systemowym jako dane poufne).
 - **Wnioski stypendialne:** rzeczywisty status wniosków z dziekanatu, decyzje stypendialne oraz harmonogram wypłat transz.
 
 ### Ogłoszenia i Profil studenta
@@ -59,7 +61,7 @@ Projekt jest zorganizowany zgodnie z zasadami **Clean Architecture** (`domain` �
 ```text
 app/src/main/java/pl/lublin/wsei/plan/
 ├── TaalApplication.kt             # Inicjalizacja Hilt, WorkManager i sprawdzania aktualizacji
-├── MainActivity.kt                # Edge-to-Edge, uprawnienia i powiadomienia na żywo
+├── MainActivity.kt                # Edge-to-Edge, uprawnienia, skróty widżetu i powiadomienia na żywo
 ├── di/
 │   ├── NetworkAndDatabaseModule.kt # Klient Ktor/OkHttp, JSON i baza danych Room
 │   └── RepositoryModule.kt        # Wiązania interfejsów domenowych (@Binds @Singleton)
@@ -72,7 +74,7 @@ app/src/main/java/pl/lublin/wsei/plan/
 │   └── update/                    # Modele wydań i komparator wersji semantycznych
 ├── data/
 │   ├── attachments/               # Klasyfikacja, dekodowanie i otwieranie załączników
-│   ├── calendar/                  # Eksport zajęć do dostawcy CalendarContract
+│   ├── calendar/                  # Planer różnicowy i eksport zajęć do CalendarContract
 │   ├── local/                     # Room DAO, DataStore, Keystore AES-GCM, zasoby lokalizowane
 │   ├── remote/
 │   │   ├── api/                   # Klient REST APR, ArpSessionInterceptor i serializatory
@@ -81,12 +83,13 @@ app/src/main/java/pl/lublin/wsei/plan/
 │   └── update/                    # GitHubUpdateRepository, UpdateCheckWorker, UpdateManager
 ├── l10n/                          # Formatowanie dat, kwot i etykiet zależnie od języka
 ├── service/                       # LiveClassNotificationService, budziki zajęć i WorkManager
+├── widget/                        # Widżet planu zajęć ekranu głównego (ScheduleAppWidgetProvider)
 └── ui/
     ├── adaptive/                  # Klasy rozmiaru okna, obsługa zawiasu i układy dwupanelowe
     ├── components/                # Wspólne komponenty Material 3 Expressive, Splash, Welcome
     ├── finances/                  # Ekran finansów, płatności online i stypendiów
     ├── home/                      # Ekran Start (pulpit studenta)
-    ├── icons/                     # Spójny zestaw ikon wektorowych i emblemat WSEI × Taal
+    ├── icons/                     # Spójny zestaw ikon wektorowych i emblemat Taal × WSEI
     ├── login/                     # Ekran logowania
     ├── more/                      # Sekcja Więcej, Ogłoszenia, Ustawienia i O aplikacji
     ├── navigation/                # WseiAppShell, WseiNavigationGraph, pasek i szyna nawigacji
@@ -138,7 +141,7 @@ cd Taal
 
 - **Nazwa aplikacji:** `Taal`
 - **Application ID:** `com.M1chi0001.Taal`
-- **Aktualne wydanie stabilne:** `1.0.0` (`versionCode = 20`)
+- **Aktualne wydanie stabilne:** `1.1.0` (`versionCode = 21`)
 
 ---
 

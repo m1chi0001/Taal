@@ -45,11 +45,22 @@ class ScheduleViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(
-        ScheduleUiState(
-            savedEncryptedLoginHint = scheduleRepository.getDecryptedSavedLogin()
-        )
+        preferencesStore.current.let { initialSettings ->
+            ScheduleUiState(
+                savedEncryptedLoginHint = scheduleRepository.getDecryptedSavedLogin(),
+                themeMode = initialSettings.themeMode,
+                colorPalette = initialSettings.colorPalette,
+                isLiveNotificationEnabled = initialSettings.isLiveNotificationEnabled,
+                isHideSensitiveData = initialSettings.hideSensitiveData,
+                isPaymentExperimentalNoticeDismissed = initialSettings.isPaymentExperimentalNoticeDismissed,
+                syncCalendarId = initialSettings.syncCalendarId
+            )
+        }
     )
     val uiState: StateFlow<ScheduleUiState> = _uiState.asStateFlow()
+
+    @Volatile
+    private var pendingExternalDate: LocalDate? = null
 
     init {
         observeSettings()
@@ -70,7 +81,7 @@ class ScheduleViewModel @Inject constructor(
             if (restored == null) {
                 _uiState.update { it.copy(isSessionRestoring = false) }
             } else {
-                val initialDate = currentWarsawLocalDate()
+                val initialDate = pendingExternalDate ?: currentWarsawLocalDate()
                 _uiState.update {
                     it.copy(
                         currentSession = restored,
@@ -127,17 +138,18 @@ class ScheduleViewModel @Inject constructor(
                             colorPalette = it.colorPalette,
                             isLiveNotificationEnabled = it.isLiveNotificationEnabled,
                             isHideSensitiveData = it.isHideSensitiveData,
+                            isPaymentExperimentalNoticeDismissed = it.isPaymentExperimentalNoticeDismissed,
                             syncCalendarId = it.syncCalendarId
                         )
                     }
                 } else {
-                    val today = currentWarsawLocalDate()
+                    val initialDate = pendingExternalDate ?: currentWarsawLocalDate()
                     _uiState.update {
                         it.copy(
                             currentSession = session,
-                            selectedDate = today,
-                            displayedYear = today.year,
-                            displayedMonth = today.monthNumber,
+                            selectedDate = initialDate,
+                            displayedYear = initialDate.year,
+                            displayedMonth = initialDate.monthNumber,
                             allEvents = emptyList(),
                             studentGroups = emptyList(),
                             studyPlans = emptyList(),
@@ -161,6 +173,10 @@ class ScheduleViewModel @Inject constructor(
         viewModelScope.launch {
             scheduleRepository.observeAllEvents().collect { events ->
                 _uiState.update { state ->
+                    val externalDate = pendingExternalDate
+                    if (externalDate != null && events.isNotEmpty()) {
+                        pendingExternalDate = null
+                    }
                     val activeEventDate = events.firstOrNull { it.isOngoing(state.nowEpochMillis) }
                         ?.dateIso
                         ?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
@@ -174,6 +190,7 @@ class ScheduleViewModel @Inject constructor(
                         null
                     }
                     val targetDate = when {
+                        externalDate != null -> externalDate
                         focusDate != null -> focusDate
                         state.allEvents.isEmpty() && activeEventDate != null -> activeEventDate
                         else -> state.selectedDate
@@ -275,6 +292,7 @@ class ScheduleViewModel @Inject constructor(
                     colorPalette = it.colorPalette,
                     isLiveNotificationEnabled = it.isLiveNotificationEnabled,
                     isHideSensitiveData = it.isHideSensitiveData,
+                    isPaymentExperimentalNoticeDismissed = it.isPaymentExperimentalNoticeDismissed,
                     syncCalendarId = it.syncCalendarId
                 )
             }
@@ -313,6 +331,15 @@ class ScheduleViewModel @Inject constructor(
         if (date.monthNumber != prevMonth || date.year != prevYear) {
             syncMonthWindow(date.year, date.monthNumber)
         }
+    }
+
+    /** Opens [date] from an external widget or notification intent, surviving initial cold-start load. */
+    fun openExternalScheduleDate(date: LocalDate) {
+        val state = _uiState.value
+        if (state.currentSession == null || state.allEvents.isEmpty()) {
+            pendingExternalDate = date
+        }
+        selectDate(date)
     }
 
     fun toggleCalendarExpanded() {
@@ -481,6 +508,7 @@ class ScheduleViewModel @Inject constructor(
                         colorPalette = settings.colorPalette,
                         isLiveNotificationEnabled = settings.isLiveNotificationEnabled,
                         isHideSensitiveData = settings.hideSensitiveData,
+                        isPaymentExperimentalNoticeDismissed = settings.isPaymentExperimentalNoticeDismissed,
                         syncCalendarId = settings.syncCalendarId
                     )
                 }
@@ -495,6 +523,8 @@ class ScheduleViewModel @Inject constructor(
     fun setLiveNotificationEnabled(enabled: Boolean) = preferencesStore.setLiveNotificationEnabled(enabled)
 
     fun setHideSensitiveData(hidden: Boolean) = preferencesStore.setHideSensitiveData(hidden)
+
+    fun dismissPaymentExperimentalNotice() = preferencesStore.setPaymentExperimentalNoticeDismissed(true)
 
     /** Loads writable device calendars for the picker. Requires calendar permissions. */
     fun loadDeviceCalendars() {
@@ -524,16 +554,52 @@ class ScheduleViewModel @Inject constructor(
         preferencesStore.setSyncCalendarId(calendarId)
         _uiState.update { it.copy(calendarSyncStatus = CalendarSyncStatus.Syncing) }
         viewModelScope.launch {
-            val state = _uiState.value
+            val initialState = _uiState.value
+            if (initialState.allEvents.isEmpty() && initialState.currentSession?.isDebugAccount == false) {
+                val baseYm = YearMonth.of(initialState.displayedYear, initialState.displayedMonth)
+                val startYm = baseYm.minusMonths(1)
+                val endYm = baseYm.plusMonths(2)
+                scheduleRepository.syncSchedule(
+                    startDate = LocalDate(startYm.year, startYm.monthValue, 1),
+                    endDate = LocalDate(endYm.year, endYm.monthValue, endYm.lengthOfMonth()),
+                    scheduleType = initialState.scheduleFilterType,
+                    forceRefresh = true
+                )
+            }
+            val currentState = _uiState.value
+            if (currentState.allEvents.isEmpty()) {
+                _uiState.update { it.copy(calendarSyncStatus = CalendarSyncStatus.EmptySchedule) }
+                return@launch
+            }
             val result = calendarSyncManager.syncEvents(
                 calendarId = calendarId,
-                events = state.allEvents,
-                hideLecturer = state.isHideSensitiveData
+                events = currentState.allEvents,
+                hideLecturer = currentState.isHideSensitiveData
             )
             _uiState.update {
                 it.copy(
                     calendarSyncStatus = result.fold(
                         onSuccess = { r -> CalendarSyncStatus.Done(r) },
+                        onFailure = { err ->
+                            CalendarSyncStatus.Failed(
+                                strings.describeError(err, R.string.calendar_sync_failed_generic)
+                            )
+                        }
+                    )
+                )
+            }
+        }
+    }
+
+    /** Removes all Taal-exported events from [calendarId]. */
+    fun removeSyncedScheduleFromCalendar(calendarId: Long) {
+        _uiState.update { it.copy(calendarSyncStatus = CalendarSyncStatus.Syncing) }
+        viewModelScope.launch {
+            val result = calendarSyncManager.removeSyncedEvents(calendarId)
+            _uiState.update {
+                it.copy(
+                    calendarSyncStatus = result.fold(
+                        onSuccess = { removedCount -> CalendarSyncStatus.Removed(removedCount) },
                         onFailure = { err ->
                             CalendarSyncStatus.Failed(
                                 strings.describeError(err, R.string.calendar_sync_failed_generic)

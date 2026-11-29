@@ -104,4 +104,21 @@
     <string name="home_focus_last_today">This is your last class today</string>
     <string name="announcements_attachment_unnamed">Announcement attachment</string>
     <string name="schedule_day_off_subtitle">No classes scheduled for this day</string>
+    <string name="calendar_sync_remove_action">Remove exported</string>
+    <string name="calendar_sync_removed_title">Calendar cleared</string>
+    <string name="calendar_sync_removed_message">Removed %1$d exported classes from the selected calendar.</string>
+    <string name="calendar_sync_no_events_to_sync">There are no scheduled classes to export in the current period.</string>
+    <string name="calendar_event_passing_form">Assessment: %1$s</string>
+
+    <!-- Schedule home-screen widget -->
+    <string name="widget_schedule_name">Class schedule</string>
+    <string name="widget_schedule_description">Glance at today\'s classes or your next session right on the home screen.</string>
+    <string name="widget_schedule_today">Today • %1$s</string>
+    <string name="widget_schedule_tomorrow">Tomorrow • %1$s</string>
+    <string name="widget_schedule_next_session">Next classes • %1$s</string>
+    <string name="widget_schedule_live_badge">LIVE</string>
+    <string name="widget_schedule_more_count">+%1$d more on this day</string>
+    <string name="widget_schedule_login_required">Sign in to Taal to see your class schedule here.</string>
+    <string name="widget_schedule_empty">No upcoming classes in your saved schedule.</string>
+    <string name="widget_schedule_refresh_cd">Refresh schedule</string>
 </resources>

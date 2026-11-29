@@ -112,4 +112,21 @@
     <string name="home_focus_last_today">Це останнє заняття на сьогодні</string>
     <string name="announcements_attachment_unnamed">Вкладення до оголошення</string>
     <string name="schedule_day_off_subtitle">На вибраний день занять не заплановано</string>
+    <string name="calendar_sync_remove_action">Видалити експортовані</string>
+    <string name="calendar_sync_removed_title">Календар очищено</string>
+    <string name="calendar_sync_removed_message">З вибраного календаря видалено експортованих занять: %1$d.</string>
+    <string name="calendar_sync_no_events_to_sync">У поточному періоді немає запланованих занять для експорту.</string>
+    <string name="calendar_event_passing_form">Залік: %1$s</string>
+
+    <!-- Schedule home-screen widget -->
+    <string name="widget_schedule_name">Розклад занять</string>
+    <string name="widget_schedule_description">Перегляд сьогоднішніх занять або найближчого зʼїзду на головному екрані.</string>
+    <string name="widget_schedule_today">Сьогодні • %1$s</string>
+    <string name="widget_schedule_tomorrow">Завтра • %1$s</string>
+    <string name="widget_schedule_next_session">Найближчі заняття • %1$s</string>
+    <string name="widget_schedule_live_badge">ТРИВАЄ</string>
+    <string name="widget_schedule_more_count">ще +%1$d цього дня</string>
+    <string name="widget_schedule_login_required">Увійдіть у додаток Taal, щоб переглядати свій розклад занять.</string>
+    <string name="widget_schedule_empty">У збереженому розкладі немає найближчих занять.</string>
+    <string name="widget_schedule_refresh_cd">Оновити розклад</string>
 </resources>

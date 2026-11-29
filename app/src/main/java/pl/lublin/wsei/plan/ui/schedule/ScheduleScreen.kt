@@ -207,6 +207,7 @@ fun ScheduleScreen(
     modifier: Modifier = Modifier,
     onLoadDeviceCalendars: () -> Unit = {},
     onSyncToCalendar: (calendarId: Long) -> Unit = {},
+    onRemoveSyncedFromCalendar: (calendarId: Long) -> Unit = {},
     onDismissCalendarSyncStatus: () -> Unit = {}
 ) {
     val windowLayout = LocalWseiWindowLayout.current
@@ -265,6 +266,7 @@ fun ScheduleScreen(
         onDismissPicker = { isCalendarPickerVisible = false },
         // The sheet stays open: it shows the progress and then the result itself.
         onConfirmCalendar = { calendarId -> onSyncToCalendar(calendarId) },
+        onRemoveCalendarEvents = { calendarId -> onRemoveSyncedFromCalendar(calendarId) },
         onDismissStatus = {
             isCalendarPickerVisible = false
             onDismissCalendarSyncStatus()
@@ -1880,6 +1882,7 @@ private fun CalendarSyncDialogs(
     permissionIssue: CalendarPermissionIssue?,
     onDismissPicker: () -> Unit,
     onConfirmCalendar: (Long) -> Unit,
+    onRemoveCalendarEvents: (Long) -> Unit,
     onDismissStatus: () -> Unit,
     onDismissPermissionIssue: () -> Unit,
     onRetryPermission: () -> Unit,
@@ -1894,9 +1897,11 @@ private fun CalendarSyncDialogs(
         )
         return
     }
-    val hasResult = status is CalendarSyncStatus.Syncing ||
-        status is CalendarSyncStatus.Done ||
+    val isTerminalStatus = status is CalendarSyncStatus.Done ||
+        status is CalendarSyncStatus.Removed ||
+        status is CalendarSyncStatus.EmptySchedule ||
         status is CalendarSyncStatus.Failed
+    val hasResult = status is CalendarSyncStatus.Syncing || isTerminalStatus
     if (isPickerVisible || hasResult) {
         CalendarSyncSheet(
             status = status,
@@ -1904,19 +1909,29 @@ private fun CalendarSyncDialogs(
             lastSyncCalendarId = lastSyncCalendarId,
             isLecturerHidden = isLecturerHidden,
             onDismiss = {
-                if (status is CalendarSyncStatus.Done || status is CalendarSyncStatus.Failed) {
+                if (isTerminalStatus) {
                     onDismissStatus()
                 } else {
                     onDismissPicker()
                 }
             },
-            onConfirm = onConfirmCalendar
+            onConfirm = onConfirmCalendar,
+            onRemove = onRemoveCalendarEvents
         )
     }
 }
 
 /** What the calendar sheet body shows; one AnimatedContent cross-fades between these. */
-private enum class SyncSheetStage { LOADING, EMPTY, LIST, SYNCING, DONE, FAILED }
+private enum class SyncSheetStage {
+    LOADING,
+    EMPTY,
+    LIST,
+    SYNCING,
+    DONE,
+    REMOVED,
+    EMPTY_SCHEDULE,
+    FAILED
+}
 
 /** Minimum body height, so loading → list → progress → result never collapses the sheet. */
 private val SyncSheetBodyMinHeight = 220.dp
@@ -1928,7 +1943,8 @@ private fun CalendarSyncSheet(
     lastSyncCalendarId: Long?,
     isLecturerHidden: Boolean,
     onDismiss: () -> Unit,
-    onConfirm: (Long) -> Unit
+    onConfirm: (Long) -> Unit,
+    onRemove: (Long) -> Unit
 ) {
     val isSyncing = status is CalendarSyncStatus.Syncing
     // Syncing is short and must not be interrupted half-way: swipe, back and scrim are ignored.
@@ -1957,6 +1973,8 @@ private fun CalendarSyncSheet(
     val stage = when {
         status is CalendarSyncStatus.Syncing -> SyncSheetStage.SYNCING
         status is CalendarSyncStatus.Done -> SyncSheetStage.DONE
+        status is CalendarSyncStatus.Removed -> SyncSheetStage.REMOVED
+        status is CalendarSyncStatus.EmptySchedule -> SyncSheetStage.EMPTY_SCHEDULE
         status is CalendarSyncStatus.Failed -> SyncSheetStage.FAILED
         status is CalendarSyncStatus.LoadingCalendars -> SyncSheetStage.LOADING
         calendars.isEmpty() -> SyncSheetStage.EMPTY
@@ -2045,6 +2063,21 @@ private fun CalendarSyncSheet(
                             }
                         )
                     }
+                    SyncSheetStage.REMOVED -> {
+                        val removedCount = (status as? CalendarSyncStatus.Removed)?.count ?: 0
+                        SyncSheetResult(
+                            icon = WseiIcons.CheckCircle,
+                            isError = false,
+                            title = stringResource(R.string.calendar_sync_removed_title),
+                            message = stringResource(R.string.calendar_sync_removed_message, removedCount)
+                        )
+                    }
+                    SyncSheetStage.EMPTY_SCHEDULE -> SyncSheetResult(
+                        icon = WseiIcons.Info,
+                        isError = false,
+                        title = stringResource(R.string.calendar_sync_action),
+                        message = stringResource(R.string.calendar_sync_no_events_to_sync)
+                    )
                     SyncSheetStage.FAILED -> SyncSheetResult(
                         icon = WseiIcons.Info,
                         isError = true,
@@ -2054,16 +2087,28 @@ private fun CalendarSyncSheet(
                     )
                 }
             }
-            // Fixed-height action row: buttons change, the sheet height does not.
-            Row(
+            // Action bar: wraps cleanly on narrow screens while aligning primary actions to the end.
+            FlowRow(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 48.dp),
                 horizontalArrangement = Arrangement.spacedBy(WseiSpacing.s, Alignment.End),
-                verticalAlignment = Alignment.CenterVertically
+                verticalArrangement = Arrangement.spacedBy(WseiSpacing.xs),
+                itemVerticalAlignment = Alignment.CenterVertically
             ) {
                 when (stage) {
                     SyncSheetStage.LOADING, SyncSheetStage.LIST -> {
+                        if (stage == SyncSheetStage.LIST && selectedId != null) {
+                            TextButton(
+                                onClick = { selectedId.let(onRemove) },
+                                shapes = ButtonDefaults.shapes(),
+                                colors = ButtonDefaults.textButtonColors(
+                                    contentColor = MaterialTheme.colorScheme.error
+                                )
+                            ) {
+                                Text(text = stringResource(R.string.calendar_sync_remove_action))
+                            }
+                        }
                         TextButton(onClick = animateDismiss, shapes = ButtonDefaults.shapes()) {
                             Text(text = stringResource(R.string.calendar_sync_cancel))
                         }
@@ -2075,7 +2120,11 @@ private fun CalendarSyncSheet(
                             Text(text = stringResource(R.string.calendar_sync_confirm))
                         }
                     }
-                    SyncSheetStage.EMPTY, SyncSheetStage.DONE, SyncSheetStage.FAILED -> {
+                    SyncSheetStage.EMPTY,
+                    SyncSheetStage.DONE,
+                    SyncSheetStage.REMOVED,
+                    SyncSheetStage.EMPTY_SCHEDULE,
+                    SyncSheetStage.FAILED -> {
                         FilledTonalButton(onClick = animateDismiss, shapes = ButtonDefaults.shapes()) {
                             Text(text = stringResource(R.string.calendar_sync_close))
                         }

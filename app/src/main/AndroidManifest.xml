@@ -79,6 +79,23 @@
             </intent-filter>
         </receiver>
 
+        <!-- Widżet planu zajęć na ekran główny -->
+        <receiver
+            android:name=".widget.ScheduleAppWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_schedule_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="pl.lublin.wsei.plan.action.REFRESH_SCHEDULE_WIDGET" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.DATE_CHANGED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/schedule_widget_info" />
+        </receiver>
+
         <!-- Udostępnia pobrany APK aktualizacji instalatorowi pakietów oraz załączniki ogłoszeń przeglądarkom plików -->
         <provider
             android:name="androidx.core.content.FileProvider"

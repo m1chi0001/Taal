@@ -1180,6 +1180,7 @@ private fun currentAppLanguage(): AppLanguage {
  */
 @Composable
 private fun AppLanguageSelector(modifier: Modifier = Modifier) {
+    val appContext = LocalContext.current.applicationContext
     val colors = MaterialTheme.colorScheme
     var selected by remember { mutableStateOf(currentAppLanguage()) }
     val options = AppLanguage.entries
@@ -1201,6 +1202,7 @@ private fun AppLanguageSelector(modifier: Modifier = Modifier) {
                         ?.let { LocaleListCompat.forLanguageTags(it) }
                         ?: LocaleListCompat.getEmptyLocaleList()
                     AppCompatDelegate.setApplicationLocales(locales)
+                    pl.lublin.wsei.plan.widget.ScheduleAppWidgetProvider.requestUpdate(appContext)
                 }
             }
             SegmentedListItem(

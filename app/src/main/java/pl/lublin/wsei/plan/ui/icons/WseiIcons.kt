@@ -1632,60 +1632,56 @@ object WseiIcons {
     }
 
     /**
-     * WSEI × Taal Volcano brand emblem: asymmetric Uniwersytet WSEI mountain peak shaped as the
-     * outer Taal Caldera crater rim, nested WSEI chevron ridge, two-faceted 3D Vulcan Point cone,
-     * drifting volcanic steam wisp, and Taal Crater Lake horizon bar.
+     * Rounded Taal Volcano × Uniwersytet WSEI brand emblem: curved volcanic plume arc above the
+     * summit, symmetric rounded volcano arch, two-faceted split inner cone, and Crater Lake bar.
      */
     val TaalVolcano: ImageVector by lazy {
         materialIcon("TaalVolcano") {
             path(fill = SolidColor(Color.Black)) {
-                // Outer asymmetric WSEI caldera arch with summit crater dip
-                moveTo(3.2f, 18.27f)
-                lineTo(10.56f, 5.91f)
-                horizontalLineTo(11.01f)
-                lineTo(12.0f, 6.86f)
-                lineTo(12.99f, 5.91f)
-                horizontalLineTo(13.44f)
-                lineTo(20.8f, 18.27f)
-                horizontalLineTo(17.19f)
-                lineTo(10.92f, 7.74f)
-                lineTo(4.64f, 18.27f)
+                // Symmetric rounded Taal Volcano arch
+                moveTo(4.34f, 15.99f)
+                lineTo(9.47f, 7.9f)
+                quadTo(12.0f, 4.39f, 14.53f, 7.9f)
+                lineTo(19.66f, 15.99f)
+                curveTo(20.07f, 16.63f, 19.85f, 17.46f, 19.2f, 17.81f)
+                curveTo(18.57f, 18.13f, 17.81f, 17.89f, 17.39f, 17.24f)
+                lineTo(12.78f, 9.97f)
+                quadTo(12.0f, 8.74f, 11.22f, 9.97f)
+                lineTo(6.61f, 17.24f)
+                curveTo(6.19f, 17.89f, 5.43f, 18.13f, 4.8f, 17.81f)
+                curveTo(4.15f, 17.46f, 3.93f, 16.63f, 4.34f, 15.99f)
                 close()
-                // Nested WSEI inner chevron ridge
-                moveTo(5.98f, 18.27f)
-                lineTo(10.92f, 9.97f)
-                lineTo(15.86f, 18.27f)
-                horizontalLineTo(14.89f)
-                lineTo(10.92f, 11.59f)
-                lineTo(6.94f, 18.27f)
+                // Inner WSEI split cone — left facet
+                moveTo(12.0f, 10.3f)
+                lineTo(8.35f, 16.7f)
+                quadTo(7.95f, 17.39f, 8.78f, 17.39f)
+                horizontalLineTo(12.0f)
                 close()
-                // 3D Vulcan Point cone — shaded left facet
-                moveTo(10.92f, 12.95f)
-                lineTo(7.75f, 18.27f)
-                lineTo(10.92f, 17.14f)
-                close()
-                // Taal Crater Lake rounded horizon bar
-                moveTo(4.2f, 19.45f)
-                horizontalLineTo(19.8f)
-                curveTo(20.19f, 19.45f, 20.5f, 19.76f, 20.5f, 20.13f)
-                curveTo(20.5f, 20.5f, 20.19f, 20.8f, 19.8f, 20.8f)
-                horizontalLineTo(4.2f)
-                curveTo(3.81f, 20.8f, 3.5f, 20.5f, 3.5f, 20.13f)
-                curveTo(3.5f, 19.76f, 3.81f, 19.45f, 4.2f, 19.45f)
+                // Rounded Crater Lake horizon bar
+                moveTo(4.47f, 18.92f)
+                horizontalLineTo(19.53f)
+                curveTo(20.05f, 18.92f, 20.48f, 19.35f, 20.48f, 19.88f)
+                curveTo(20.48f, 20.4f, 20.05f, 20.83f, 19.53f, 20.83f)
+                horizontalLineTo(4.47f)
+                curveTo(3.95f, 20.83f, 3.52f, 20.4f, 3.52f, 19.88f)
+                curveTo(3.52f, 19.35f, 3.95f, 18.92f, 4.47f, 18.92f)
                 close()
             }
             path(fill = SolidColor(Color.Black), fillAlpha = 0.68f) {
-                // Drifting volcanic steam wisp above caldera crater
-                moveTo(10.29f, 4.55f)
-                curveTo(10.56f, 3.47f, 11.64f, 3.2f, 12.63f, 3.65f)
-                curveTo(13.44f, 4.01f, 14.26f, 3.83f, 14.98f, 3.2f)
-                curveTo(14.71f, 4.28f, 13.71f, 4.82f, 12.54f, 4.46f)
-                curveTo(11.73f, 4.19f, 11.01f, 4.37f, 10.29f, 4.55f)
+                // Curved volcanic plume arc above summit
+                moveTo(7.04f, 4.74f)
+                curveTo(8.69f, 2.65f, 15.31f, 2.65f, 16.96f, 4.74f)
+                curveTo(17.44f, 5.34f, 17.22f, 6.21f, 16.48f, 6.52f)
+                curveTo(15.83f, 6.78f, 15.18f, 6.52f, 14.7f, 6.0f)
+                curveTo(13.48f, 4.65f, 10.52f, 4.65f, 9.3f, 6.0f)
+                curveTo(8.82f, 6.52f, 8.17f, 6.78f, 7.52f, 6.52f)
+                curveTo(6.78f, 6.21f, 6.56f, 5.34f, 7.04f, 4.74f)
                 close()
-                // 3D Vulcan Point cone — sunlit right facet
-                moveTo(10.92f, 12.95f)
-                lineTo(10.92f, 17.14f)
-                lineTo(14.09f, 18.27f)
+                // Inner WSEI split cone — sunlit right facet
+                moveTo(12.0f, 10.3f)
+                verticalLineTo(17.39f)
+                horizontalLineTo(15.22f)
+                quadTo(16.05f, 17.39f, 15.65f, 16.7f)
                 close()
             }
         }

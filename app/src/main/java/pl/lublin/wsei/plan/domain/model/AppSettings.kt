@@ -27,7 +27,7 @@ enum class AppColorPalette {
  * User preferences persisted across app restarts.
  *
  * [hideSensitiveData] ("Ukryj dane") masks grades, financial figures, personal identifiers
- * and lecturer names/details everywhere: screens, Live Notification and calendar sync.
+ * and lecturer names/details everywhere: screens, Live Notification, home-screen widget and calendar sync.
  */
 @Immutable
 data class AppSettings(
@@ -36,5 +36,7 @@ data class AppSettings(
     val isLiveNotificationEnabled: Boolean = true,
     val hideSensitiveData: Boolean = false,
     /** Device calendar chosen for schedule sync (`CalendarContract.Calendars._ID`), null if never chosen. */
-    val syncCalendarId: Long? = null
+    val syncCalendarId: Long? = null,
+    /** True when the user hid the experimental "Zapłać online" notice in Finances. */
+    val isPaymentExperimentalNoticeDismissed: Boolean = false
 )
